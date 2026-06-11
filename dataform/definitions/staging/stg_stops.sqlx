@@ -1,0 +1,30 @@
+config {
+  type: "view",
+  schema: "staging_transit",
+  description: "Pontos de parada com coordenadas validadas dentro da região de Porto Alegre. Camada Silver com tipos numéricos corretos para latitude e longitude.",
+  assertions: {
+    uniqueKey: ["stop_id"],
+    nonNull: ["stop_id", "stop_name", "stop_lat", "stop_lon"]
+  }
+}
+
+js {
+  const macros = require("includes/macros");
+}
+
+SELECT
+  ${macros.clean("stop_id")}                     AS stop_id,
+  ${macros.clean("stop_name")}                   AS stop_name,
+  ${macros.safe_cast("stop_lat", "FLOAT64")}     AS stop_lat,
+  ${macros.safe_cast("stop_lon", "FLOAT64")}     AS stop_lon,
+  ${macros.clean("stop_code")}                   AS stop_code,
+  ${macros.clean("stop_desc")}                   AS stop_desc,
+  CURRENT_TIMESTAMP()                            AS _loaded_at
+
+FROM ${ref("raw_transit", "stops")}
+
+WHERE
+  stop_id IS NOT NULL
+  -- Filtra coordenadas dentro da região metropolitana de Porto Alegre
+  AND ${macros.safe_cast("stop_lat", "FLOAT64")} BETWEEN -30.3 AND -29.8
+  AND ${macros.safe_cast("stop_lon", "FLOAT64")} BETWEEN -51.4 AND -51.0

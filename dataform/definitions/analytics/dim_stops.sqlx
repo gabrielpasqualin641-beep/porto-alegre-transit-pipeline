@@ -1,0 +1,19 @@
+config {
+  type: "table",
+  schema: "analytics_transit",
+  tags: ["analytics", "dimension"],
+  description: "Dimensão de pontos de parada com dados geográficos — Star Schema. Coordenadas já validadas dentro da região de Porto Alegre. Chave natural: stop_id.",
+  assertions: {
+    uniqueKey: ["stop_id"],
+    nonNull: ["stop_id", "stop_name"]
+  }
+}
+
+SELECT
+  stop_id,
+  stop_name,
+  stop_lat,
+  stop_lon,
+  _loaded_at
+
+FROM ${ref("stg_stops")}

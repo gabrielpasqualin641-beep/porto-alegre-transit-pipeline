@@ -1,0 +1,28 @@
+config {
+  type: "view",
+  schema: "staging_transit",
+  description: "Viagens vinculadas às linhas de ônibus. Camada Silver com campos padronizados e direction_id tipado como inteiro.",
+  assertions: {
+    uniqueKey: ["trip_id"],
+    nonNull: ["trip_id", "route_id"]
+  }
+}
+
+js {
+  const macros = require("includes/macros");
+}
+
+SELECT
+  ${macros.clean("trip_id")}                       AS trip_id,
+  ${macros.clean("route_id")}                      AS route_id,
+  ${macros.clean("service_id")}                    AS service_id,
+  ${macros.clean("trip_headsign")}                 AS trip_headsign,
+  ${macros.safe_cast("direction_id", "INT64")}     AS direction_id,
+  ${macros.clean("shape_id")}                      AS shape_id,
+  CURRENT_TIMESTAMP()                              AS _loaded_at
+
+FROM ${ref("raw_transit", "trips")}
+
+WHERE
+  trip_id IS NOT NULL
+  AND route_id IS NOT NULL

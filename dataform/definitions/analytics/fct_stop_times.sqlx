@@ -1,0 +1,47 @@
+config {
+  type: "incremental",
+  schema: "analytics_transit",
+  tags: ["analytics", "fact"],
+  uniqueKey: ["trip_id", "stop_sequence"],
+  description: "Tabela fato de horários por parada — Star Schema. Granularidade: 1 registro por parada por viagem. Enriquecida com dados das dimensões via JOINs (número da linha, nome da parada, coordenadas, sentido)."
+}
+
+js {
+  const macros = require("includes/macros");
+}
+
+SELECT
+  -- Chaves
+  st.trip_id,
+  st.stop_id,
+  st.stop_sequence,
+
+  -- Horários
+  st.arrival_time,
+  st.departure_time,
+
+  -- Dados enriquecidos da dimensão de rotas
+  t.route_id,
+  r.line_number,
+
+  -- Dados enriquecidos da dimensão de paradas
+  s.stop_name,
+  s.stop_lat,
+  s.stop_lon,
+
+  -- Dados enriquecidos da dimensão de viagens
+  dt.direction_label,
+
+  -- Surrogate key para identificação única do registro
+  ${macros.surrogate_key(["st.trip_id", "st.stop_sequence"])} AS stop_time_key,
+
+  -- Metadado de carga
+  CURRENT_TIMESTAMP() AS _loaded_at
+
+FROM ${ref("stg_stop_times")} st
+LEFT JOIN ${ref("stg_trips")}  t  ON st.trip_id = t.trip_id
+LEFT JOIN ${ref("dim_routes")} r  ON t.route_id = r.route_id
+LEFT JOIN ${ref("dim_stops")}  s  ON st.stop_id = s.stop_id
+LEFT JOIN ${ref("dim_trips")}  dt ON st.trip_id = dt.trip_id
+
+${ when(incremental(), `WHERE st._loaded_at > (SELECT MAX(_loaded_at) FROM ${self()})`) }

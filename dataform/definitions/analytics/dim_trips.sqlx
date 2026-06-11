@@ -1,0 +1,24 @@
+config {
+  type: "table",
+  schema: "analytics_transit",
+  tags: ["analytics", "dimension"],
+  description: "Dimensão de viagens — Star Schema. Contém rota associada, sentido (Ida/Volta) e headsign. FK route_id referencia dim_routes. Chave natural: trip_id.",
+  assertions: {
+    uniqueKey: ["trip_id"]
+  }
+}
+
+SELECT
+  trip_id,
+  route_id,
+  trip_headsign,
+  direction_id,
+  CASE
+    WHEN direction_id = 0 THEN 'Ida'
+    WHEN direction_id = 1 THEN 'Volta'
+    ELSE 'Desconhecido'
+  END                                                  AS direction_label,
+  shape_id,
+  _loaded_at
+
+FROM ${ref("stg_trips")}

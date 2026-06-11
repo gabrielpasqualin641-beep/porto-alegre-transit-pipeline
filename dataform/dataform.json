@@ -1,0 +1,7 @@
+{
+  "defaultSchema": "analytics_transit",
+  "assertionSchema": "dataform_assertions",
+  "warehouse": "bigquery",
+  "defaultDatabase": "${GCP_PROJECT_ID}",
+  "defaultLocation": "southamerica-east1"
+}

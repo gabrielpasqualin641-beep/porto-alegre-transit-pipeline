@@ -1,0 +1,25 @@
+config {
+  type: "assertion",
+  schema: "staging_transit",
+  description: "Assertion de qualidade: garante que TODAS as paradas têm coordenadas válidas dentro da região de Porto Alegre. Se retornar qualquer linha, o pipeline falha — indicando dados geográficos inconsistentes."
+}
+
+-- Esta assertion retorna linhas que VIOLAM a regra de qualidade.
+-- Se o resultado tiver 0 linhas = teste passou ✅
+-- Se o resultado tiver 1+ linhas = teste falhou ❌
+
+SELECT
+  stop_id,
+  stop_name,
+  stop_lat,
+  stop_lon
+
+FROM ${ref("stg_stops")}
+
+WHERE
+  -- Coordenadas fora da região válida de Porto Alegre
+  stop_lat NOT BETWEEN -30.3 AND -29.8
+  OR stop_lon NOT BETWEEN -51.4 AND -51.0
+  -- Coordenadas nulas (não deveriam existir após o filtro do staging)
+  OR stop_lat IS NULL
+  OR stop_lon IS NULL

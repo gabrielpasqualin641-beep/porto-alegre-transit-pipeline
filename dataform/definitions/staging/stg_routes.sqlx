@@ -1,0 +1,28 @@
+config {
+  type: "view",
+  schema: "staging_transit",
+  description: "Linhas de ônibus de Porto Alegre padronizadas. Camada Silver com tipos corretos, campos limpos e filtros de qualidade aplicados.",
+  assertions: {
+    uniqueKey: ["route_id"],
+    nonNull: ["route_id", "route_short_name"]
+  }
+}
+
+js {
+  const macros = require("includes/macros");
+}
+
+SELECT
+  ${macros.clean("route_id")}                   AS route_id,
+  ${macros.clean("route_short_name")}            AS route_short_name,
+  ${macros.clean("route_long_name")}             AS route_long_name,
+  ${macros.safe_cast("route_type", "INT64")}     AS route_type,
+  ${macros.clean("route_color")}                 AS route_color,
+  ${macros.clean("route_text_color")}            AS route_text_color,
+  CURRENT_TIMESTAMP()                            AS _loaded_at
+
+FROM ${ref("raw_transit", "routes")}
+
+WHERE
+  route_id IS NOT NULL
+  AND route_short_name IS NOT NULL

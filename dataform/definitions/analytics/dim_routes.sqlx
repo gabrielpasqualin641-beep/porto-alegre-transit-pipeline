@@ -1,0 +1,30 @@
+config {
+  type: "table",
+  schema: "analytics_transit",
+  tags: ["analytics", "dimension"],
+  description: "Dimensão de linhas de ônibus — Star Schema. Contém número da linha, descrição, tipo de transporte e cor. Chave natural: route_id.",
+  assertions: {
+    uniqueKey: ["route_id"],
+    nonNull: ["route_id", "line_number"]
+  }
+}
+
+js {
+  const macros = require("includes/macros");
+}
+
+SELECT
+  route_id,
+  route_short_name                                     AS line_number,
+  route_long_name                                      AS line_description,
+  CASE
+    WHEN route_type = 3 THEN 'Ônibus'
+    WHEN route_type = 0 THEN 'Tram'
+    WHEN route_type = 1 THEN 'Metrô'
+    WHEN route_type = 2 THEN 'Trem'
+    ELSE 'Outro'
+  END                                                  AS transport_type,
+  route_color,
+  _loaded_at
+
+FROM ${ref("stg_routes")}

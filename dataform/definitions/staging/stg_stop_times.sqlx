@@ -1,0 +1,28 @@
+config {
+  type: "view",
+  schema: "staging_transit",
+  description: "Horários de passagem por parada. Camada Silver com tipos corretos para sequência e tipos de embarque/desembarque. Sem uniqueKey — tabela com alto volume de registros.",
+  assertions: {
+    nonNull: ["trip_id", "stop_id", "stop_sequence"]
+  }
+}
+
+js {
+  const macros = require("includes/macros");
+}
+
+SELECT
+  ${macros.clean("trip_id")}                           AS trip_id,
+  ${macros.clean("arrival_time")}                      AS arrival_time,
+  ${macros.clean("departure_time")}                    AS departure_time,
+  ${macros.clean("stop_id")}                           AS stop_id,
+  ${macros.safe_cast("stop_sequence", "INT64")}        AS stop_sequence,
+  ${macros.safe_cast("pickup_type", "INT64")}          AS pickup_type,
+  ${macros.safe_cast("drop_off_type", "INT64")}        AS drop_off_type,
+  CURRENT_TIMESTAMP()                                  AS _loaded_at
+
+FROM ${ref("raw_transit", "stop_times")}
+
+WHERE
+  trip_id IS NOT NULL
+  AND stop_id IS NOT NULL

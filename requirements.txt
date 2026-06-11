@@ -1,0 +1,9 @@
+# Pipeline de Dados — Transporte Público de Porto Alegre
+# Dependências Python para ingestão e carga no BigQuery
+
+google-cloud-bigquery>=3.11.0
+pandas>=2.0.0
+python-dotenv>=1.0.0
+requests>=2.31.0
+pyarrow>=14.0.0
+db-dtypes>=1.1.0

@@ -1,0 +1,40 @@
+# Variáveis de ambiente e credenciais
+.env
+credentials.json
+*.json.key
+
+# Dados baixados (não versionar dados brutos)
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+*.whl
+venv/
+.venv/
+env/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Dataform
+node_modules/
+.dataform/
+
+# Logs
+*.log
